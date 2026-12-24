@@ -7,6 +7,7 @@ export default function LowonganScreen() {
       taskType="LOWONGAN"
       title="Lowongan"
       subtitle="Pekerjaan tetap dan part-time dari mitra terverifikasi."
+      showFeatured
     />
   );
 }

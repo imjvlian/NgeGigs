@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -16,6 +17,7 @@ import { isApiError } from '@/api/errors';
 import { Spacing } from '@/constants/theme';
 import { colors, typography } from '@/theme';
 import type { TaskItem, TaskType } from '@/types';
+import { formatHoldHours, formatIDR, remainingSlots } from '@/utils/format';
 
 import { Badge } from './badge';
 import { Chip } from './chip';
@@ -51,6 +53,11 @@ export interface TaskFeedScreenProps {
   subtitle: string;
   showRewardFilter?: boolean;
   showHoldFilter?: boolean;
+  /**
+   * Tampilkan slot featured task berbayar tertinggi (masih terbuka) di atas daftar.
+   * Slot ini nantinya bisa menjadi ruang bid/promosi advertiser.
+   */
+  showFeatured?: boolean;
 }
 
 /**
@@ -64,6 +71,7 @@ export function TaskFeedScreen({
   subtitle,
   showRewardFilter = false,
   showHoldFilter = false,
+  showFeatured = false,
 }: TaskFeedScreenProps) {
   const [query, setQuery] = useState('');
   const [availability, setAvailability] = useState<AvailabilityFilter>('all');
@@ -72,6 +80,7 @@ export function TaskFeedScreen({
   const [focused, setFocused] = useState(false);
 
   const [tasks, setTasks] = useState<TaskItem[]>([]);
+  const [featuredTask, setFeaturedTask] = useState<TaskItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -87,6 +96,17 @@ export function TaskFeedScreen({
     [taskType, query, minReward, holdHours, availability, showHoldFilter],
   );
 
+  /** Task berbayar (reward > 0) dan masih terbuka dengan reward tertinggi. */
+  const fetchFeaturedTask = useCallback(
+    async (signal?: AbortSignal): Promise<TaskItem | null> => {
+      const open = await repository.listTasks({ type: taskType, availability: 'open' }, signal);
+      const paid = open.filter((task) => task.rewardAmount > 0);
+      paid.sort((a, b) => b.rewardAmount - a.rewardAmount);
+      return paid[0] ?? null;
+    },
+    [taskType],
+  );
+
   /** Dipakai tombol retry/refresh (event handler). */
   const load = useCallback(
     async (mode: 'initial' | 'refresh' = 'initial') => {
@@ -95,6 +115,13 @@ export function TaskFeedScreen({
       setError(null);
       try {
         setTasks(await repository.listTasks(buildFilter()));
+        if (showFeatured) {
+          try {
+            setFeaturedTask(await fetchFeaturedTask());
+          } catch {
+            // Featured gagal dimuat tidak menghalangi daftar utama.
+          }
+        }
       } catch (err) {
         setError(isApiError(err) ? err.message : 'Gagal memuat daftar task.');
       } finally {
@@ -102,8 +129,19 @@ export function TaskFeedScreen({
         setRefreshing(false);
       }
     },
-    [buildFilter],
+    [buildFilter, showFeatured, fetchFeaturedTask],
   );
+
+  useEffect(() => {
+    if (!showFeatured) return;
+    const controller = new AbortController();
+    fetchFeaturedTask(controller.signal)
+      .then((task) => {
+        if (!controller.signal.aborted) setFeaturedTask(task);
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [showFeatured, fetchFeaturedTask]);
 
   // Fetch saat filter berubah: state hanya diperbarui dari callback async
   // (hasil sebelumnya tetap tampil selama refetch, tanpa spinner berkedip).
@@ -142,6 +180,12 @@ export function TaskFeedScreen({
     router.push({ pathname: '/task/[id]', params: { id: task.id } });
   };
 
+  // Task featured hanya tampil di slot atas, tidak dobel di daftar bawah.
+  const visibleTasks =
+    showFeatured && featuredTask
+      ? tasks.filter((task) => task.id !== featuredTask.id)
+      : tasks;
+
   return (
     <Screen contentContainerStyle={styles.screenContent}>
       <View style={styles.header}>
@@ -152,6 +196,37 @@ export function TaskFeedScreen({
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.subtitle}>{subtitle}</Text>
       </View>
+
+      {showFeatured && featuredTask ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Bayaran tertinggi: ${featuredTask.title}, ${formatIDR(featuredTask.rewardAmount)}`}
+          onPress={() => openTask(featuredTask)}
+          style={({ pressed }) => [styles.heroCard, pressed ? styles.heroPressed : null]}>
+          <View style={styles.heroTopRow}>
+            <Badge label="BAYARAN TERTINGGI" variant="primary" />
+            <Badge
+              label={`${remainingSlots(featuredTask)} slot tersisa`}
+              variant="warning"
+            />
+          </View>
+          <Text style={styles.heroTitle} numberOfLines={2}>
+            {featuredTask.title}
+          </Text>
+          {featuredTask.advertiserName ? (
+            <Text style={styles.heroAdvertiser} numberOfLines={1}>
+              {featuredTask.advertiserName}
+              {featuredTask.holdHours !== null
+                ? ` • ${formatHoldHours(featuredTask.holdHours)}`
+                : ''}
+            </Text>
+          ) : null}
+          <View style={styles.heroBottomRow}>
+            <Text style={styles.heroReward}>{formatIDR(featuredTask.rewardAmount)}</Text>
+            <Text style={styles.heroCta}>Lihat detail ›</Text>
+          </View>
+        </Pressable>
+      ) : null}
 
       <View style={[styles.searchBox, focused ? styles.searchBoxFocused : null]}>
         <TextInput
@@ -202,7 +277,7 @@ export function TaskFeedScreen({
       </ScrollView>
 
       {!loading ? (
-        <Text style={styles.count}>{tasks.length} task ditemukan</Text>
+        <Text style={styles.count}>{visibleTasks.length} task ditemukan</Text>
       ) : null}
 
       {loading ? (
@@ -219,7 +294,7 @@ export function TaskFeedScreen({
       ) : (
         <FlatList
           style={styles.list}
-          data={tasks}
+          data={visibleTasks}
           keyExtractor={(task) => task.id}
           renderItem={({ item }) => <TaskCard task={item} onPress={openTask} />}
           ItemSeparatorComponent={() => <View style={styles.separator} />}
@@ -275,6 +350,47 @@ const styles = StyleSheet.create({
   subtitle: {
     ...typography.bodySmall,
     color: colors.textSecondary,
+  },
+  heroCard: {
+    backgroundColor: colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    borderRadius: 20,
+    padding: Spacing.four,
+    gap: 10,
+  },
+  heroPressed: {
+    opacity: 0.8,
+  },
+  heroTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  heroTitle: {
+    ...typography.title,
+    color: colors.textPrimary,
+  },
+  heroAdvertiser: {
+    ...typography.bodySmall,
+    color: colors.textSecondary,
+  },
+  heroBottomRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 2,
+  },
+  heroReward: {
+    ...typography.display,
+    fontSize: 28,
+    lineHeight: 34,
+    color: colors.primary,
+  },
+  heroCta: {
+    ...typography.bodySmall,
+    fontWeight: '700',
+    color: colors.primary,
   },
   searchBox: {
     backgroundColor: colors.surface,
