@@ -1,65 +1,68 @@
+import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors } from '@/theme/colors';
+import { mockTasks } from '@/api/mock-data';
+import { Badge, Chip, PrimaryButton, Screen, TaskCard } from '@/components';
+import { colors, typography } from '@/theme';
+
+/**
+ * Placeholder Step 3: memamerkan komponen brand (Badge, Chip, TaskCard,
+ * PrimaryButton) dengan data mock. Feed sungguhan menggantikan ini di Step 4.
+ */
+const CHIP_LABELS = ['Semua', 'Lowongan', 'Micro-Gig', 'Task Iklan'];
 
 export default function HomeScreen() {
+  const [selectedChip, setSelectedChip] = useState(0);
+
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
-        <Text style={styles.brand}>NgeGig</Text>
-        <Text style={styles.title}>Step 1 — Scaffold</Text>
-        <Text style={styles.subtitle}>
-          Monorepo mobile + backend siap. Fitur feed, claim, dan wallet dikerjakan di step
-          berikutnya.
-        </Text>
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>● SCAFFOLD READY</Text>
-        </View>
+    <Screen scrollable contentContainerStyle={styles.content}>
+      <Text style={styles.brand}>NgeGig</Text>
+      <Text style={styles.subtitle}>
+        Step 3 — komponen UI brand. Feed interaktif menyusul di Step 4.
+      </Text>
+
+      <View style={styles.row}>
+        <Badge label="Step 3" variant="primary" />
+        <Badge label="Hold 48 jam" variant="warning" />
+        <Badge label="Penuh" variant="danger" />
+        <Badge label="Netral" variant="neutral" />
       </View>
-    </SafeAreaView>
+
+      <View style={styles.row}>
+        {CHIP_LABELS.map((label, index) => (
+          <Chip
+            key={label}
+            label={label}
+            selected={selectedChip === index}
+            onPress={() => setSelectedChip(index)}
+          />
+        ))}
+      </View>
+
+      {mockTasks.slice(0, 3).map((task) => (
+        <TaskCard key={task.id} task={task} onPress={() => undefined} />
+      ))}
+
+      <PrimaryButton title="Contoh CTA" onPress={() => undefined} />
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 12,
-    paddingHorizontal: 24,
+  content: {
+    gap: 16,
   },
   brand: {
+    ...typography.display,
     color: colors.primary,
-    fontSize: 32,
-    fontWeight: '800',
-    letterSpacing: 0.5,
-  },
-  title: {
-    color: colors.textPrimary,
-    fontSize: 18,
-    fontWeight: '600',
   },
   subtitle: {
+    ...typography.bodySmall,
     color: colors.textSecondary,
-    fontSize: 14,
-    lineHeight: 20,
-    textAlign: 'center',
   },
-  badge: {
-    marginTop: 8,
-    backgroundColor: colors.primary,
-    borderRadius: 999,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-  },
-  badgeText: {
-    color: colors.onPrimary,
-    fontSize: 12,
-    fontWeight: '700',
+  row: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
   },
 });
