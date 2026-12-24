@@ -46,7 +46,7 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: colors.background },
         }}>
         {!isAuthenticated ? (
-          <Stack.Screen name="auth/_layout" />
+          <Stack.Screen name="auth" />
         ) : (
           <>
             <Stack.Screen name="(tabs)" />
