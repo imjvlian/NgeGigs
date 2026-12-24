@@ -1,0 +1,6 @@
+packages:
+  - "mobile"
+  - "backend"
+
+allowBuilds:
+  esbuild: true

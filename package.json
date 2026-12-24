@@ -1,0 +1,17 @@
+{
+  "name": "ngegig",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev:backend": "pnpm --filter @ngegig/backend dev",
+    "dev:mobile": "pnpm --filter @ngegig/mobile start",
+    "build:backend": "pnpm --filter @ngegig/backend build",
+    "typecheck:backend": "pnpm --filter @ngegig/backend typecheck",
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down"
+  }
+}
