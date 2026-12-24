@@ -3,7 +3,7 @@ import { NativeTabs } from 'expo-router/native-tabs';
 import { colors } from '@/theme';
 
 /**
- * Bottom tab bar native (Android/iOS): 4 tab terpisah.
+ * Bottom tab bar native (Android/iOS): 5 tab terpisah.
  * `index` = tab pertama (Lowongan) di route "/".
  * Icon: `md` Material Symbols untuk Android, `sf` SF Symbols untuk iOS.
  */
@@ -35,6 +35,13 @@ export default function TabLayout() {
         <NativeTabs.Trigger.Icon
           sf={{ default: 'wallet.pass', selected: 'wallet.pass.fill' }}
           md="account_balance_wallet"
+        />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="profil">
+        <NativeTabs.Trigger.Label>Profil</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'person.crop.circle', selected: 'person.crop.circle.fill' }}
+          md="person"
         />
       </NativeTabs.Trigger>
     </NativeTabs>

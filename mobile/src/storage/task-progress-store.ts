@@ -56,15 +56,37 @@ async function setJSON(key: string, value: unknown): Promise<void> {
   await AsyncStorage.setItem(key, JSON.stringify(value));
 }
 
+async function listByPrefix<T>(prefix: string): Promise<T[]> {
+  try {
+    const keys = (await AsyncStorage.getAllKeys()).filter((key) => key.startsWith(prefix));
+    if (keys.length === 0) return [];
+    const pairs = await AsyncStorage.multiGet(keys);
+    return pairs
+      .map(([, value]) => {
+        if (!value) return null;
+        try {
+          return JSON.parse(value) as T;
+        } catch {
+          return null;
+        }
+      })
+      .filter((item): item is T => item !== null);
+  } catch {
+    return [];
+  }
+}
+
 export const taskProgressStore = {
   getClaim: (taskId: string) => getJSON<ClaimRecord>(claimKey(taskId)),
   saveClaim: (record: ClaimRecord) => setJSON(claimKey(record.taskId), record),
+  listClaims: () => listByPrefix<ClaimRecord>('ngegig.claim.'),
 
   getDraft: (taskId: string) => getJSON<ProofDraft>(draftKey(taskId)),
   saveDraft: (draft: ProofDraft) => setJSON(draftKey(draft.taskId), draft),
   clearDraft: (taskId: string) => AsyncStorage.removeItem(draftKey(taskId)),
 
   getSubmission: (taskId: string) => getJSON<SubmissionRecord>(submissionKey(taskId)),
+  listSubmissions: () => listByPrefix<SubmissionRecord>('ngegig.submission.'),
   saveSubmission: (record: SubmissionRecord) =>
     setJSON(submissionKey(record.taskId), record),
 };
