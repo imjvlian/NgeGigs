@@ -32,6 +32,9 @@ export function TaskCard({ task, onPress }: TaskCardProps) {
       style={({ pressed }) => [styles.card, pressed && onPress ? styles.pressed : null]}>
       <View style={styles.topRow}>
         <Badge label={taskTypeLabel(task.type)} variant={typeBadgeVariant[task.type]} />
+        {task.isSponsored ? (
+          <Badge label="PRIORITAS" variant="primary" />
+        ) : null}
         {isFull && !isUnlimited ? (
           <Badge label={availabilityLabel(task.availability)} variant="danger" />
         ) : null}

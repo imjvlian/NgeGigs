@@ -1,9 +1,12 @@
 import { BannerAd, BannerAdSize } from 'react-native-google-mobile-ads';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { Badge } from './badge';
 
 /**
  * Banner iklan AdMob yang ditempatkan di bagian bawah layar.
- * Tidak menutupi tombol utama (claim, submit, tarik uang).
+ * Dibedakan dari Sponsored Task (native): ini adalah "IKLAN" / "ADS TASK"
+ * dari jaringan iklan, bukan task dari advertiser NgeGig.
  *
  * Pengaturan:
  * - `unitId`: diambil dari EXPO_PUBLIC_ADMOB_BANNER_ID di .env
@@ -33,6 +36,12 @@ export function AdBanner({ size = 'BANNER' }: AdBannerProps) {
 
   return (
     <View style={styles.container}>
+      <View style={styles.adLabelRow}>
+        <Badge label="IKLAN" variant="warning" />
+        <Text style={styles.adLabelSubtitle}>
+          Iklan dari jaringan pengiklan, bukan task NgeGig.
+        </Text>
+      </View>
       <BannerAd
         unitId={unitId}
         size={sizeMap[size]}
@@ -60,5 +69,16 @@ const styles = StyleSheet.create({
   },
   placeholder: {
     height: 50,
+  },
+  adLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 4,
+  },
+  adLabelSubtitle: {
+    fontSize: 10,
+    lineHeight: 14,
+    color: '#A3A3A3',
   },
 });

@@ -40,6 +40,11 @@ export interface TaskItem {
    * Keterampilan yang dibutuhkan, untuk pencocokan dengan CV (LOWONGAN).
    */
   skills?: string[];
+  /**
+   * Task sponsored (dibayar advertiser untuk prioritas di feed).
+   * `true` = task ini dipromosikan, tampil di atas dengan badge PRIORITAS.
+   */
+  isSponsored?: boolean;
   createdAt: string;
   expiresAt?: string;
 }
@@ -114,4 +119,9 @@ export interface CreateCampaignInput {
   totalSlots: number;
   holdHours: number;
   requiresProof: boolean;
+  /**
+   * Jika true, task ini dipromosikan (sponsored) dan tampil di atas feed
+   * dengan badge PRIORITAS. Pemberi kerja bayar untuk prioritas ini.
+   */
+  isSponsored?: boolean;
 }

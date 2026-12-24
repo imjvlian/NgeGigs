@@ -29,6 +29,7 @@ export default function AdvertiserCreateScreen() {
   const [totalSlots, setTotalSlots] = useState('');
   const [holdHours, setHoldHours] = useState('24');
   const [requiresProof, setRequiresProof] = useState(true);
+  const [isSponsored, setIsSponsored] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -71,6 +72,7 @@ export default function AdvertiserCreateScreen() {
         totalSlots: slots,
         holdHours: hold,
         requiresProof,
+        isSponsored,
       };
       await repository.createCampaign(input);
       router.replace('/(tabs)');
@@ -203,6 +205,24 @@ export default function AdvertiserCreateScreen() {
                 {requiresProof ? 'Ya' : 'Tidak'}
               </Text>
             </Pressable>
+          </View>
+          <View style={styles.fieldCol}>
+            <Text style={styles.fieldLabel}>PRIORITASKAN TASK</Text>
+            <Pressable
+              accessibilityRole="switch"
+              accessibilityState={{ checked: isSponsored }}
+              onPress={() => setIsSponsored(!isSponsored)}
+              style={[
+                styles.toggle,
+                isSponsored ? styles.toggleOn : styles.toggleOff,
+              ]}>
+              <Text style={[styles.toggleText, isSponsored ? styles.toggleTextOn : styles.toggleTextOff]}>
+                {isSponsored ? 'Ya' : 'Tidak'}
+              </Text>
+            </Pressable>
+            <Text style={styles.caption}>
+              Bayar untuk tampil di atas feed dengan badge PRIORITAS.
+            </Text>
           </View>
         </View>
       </View>

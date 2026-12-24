@@ -191,7 +191,12 @@ export function TaskFeedScreen({
         .listTasks(buildFilter(), controller.signal)
         .then((result) => {
           if (controller.signal.aborted) return;
-          setTasks(result);
+          // Task sponsored (prioritas) tampil di atas, lalu task biasa.
+          const sorted = [...result].sort((a, b) => {
+            if (a.isSponsored === b.isSponsored) return 0;
+            return a.isSponsored ? -1 : 1;
+          });
+          setTasks(sorted);
           setError(null);
         })
         .catch((err: unknown) => {

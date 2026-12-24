@@ -169,6 +169,7 @@ export class MockRepository implements NgeGigRepository {
       totalSlots: input.totalSlots,
       claimedCount: 0,
       availability: 'open',
+      isSponsored: input.isSponsored ?? false,
       createdAt: new Date().toISOString(),
     };
     this.tasks.unshift(task);
