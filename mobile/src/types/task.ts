@@ -24,10 +24,18 @@ export interface TaskItem {
   holdHours: number | null;
   /** Batas waktu review advertiser sebelum auto-approve, dalam jam. */
   reviewWindowHours?: number;
-  totalSlots: number;
+  /**
+   * Total slot yang tersedia. `null` berarti tidak terbatas (LOWONGAN).
+   * Diisi untuk MICRO_GIG dan AD_CPA.
+   */
+  totalSlots: number | null;
   claimedCount: number;
   requiresProof: boolean;
   availability: TaskAvailability;
+  /**
+   * Batas waktu lamaran (LOWONGAN). Format ISO string.
+   */
+  applicationDeadline?: string;
   createdAt: string;
   expiresAt?: string;
 }

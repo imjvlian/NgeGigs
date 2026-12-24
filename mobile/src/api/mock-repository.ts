@@ -99,8 +99,11 @@ export class MockRepository implements NgeGigRepository {
       throw new ApiError(409, 'TASK_NOT_AVAILABLE', 'Slot sudah penuh atau ditutup.');
     }
 
-    task.claimedCount += 1;
-    if (task.claimedCount >= task.totalSlots) task.availability = 'full';
+    // LOWONGAN tidak punya batas slot — klaim tidak mengurangi kuota.
+    if (task.type !== 'LOWONGAN' && task.totalSlots !== null) {
+      task.claimedCount += 1;
+      if (task.claimedCount >= task.totalSlots) task.availability = 'full';
+    }
 
     const result: ClaimResult = {
       claimId: `mock-claim-${Crypto.randomUUID()}`,

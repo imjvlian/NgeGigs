@@ -204,10 +204,9 @@ export function TaskFeedScreen({
           style={({ pressed }) => [styles.heroCard, pressed ? styles.heroPressed : null]}>
           <View style={styles.heroTopRow}>
             <Badge label="BAYARAN TERTINGGI" variant="primary" />
-            <Badge
-              label={`${remainingSlots(featuredTask)} slot lagi`}
-              variant="warning"
-            />
+            {remainingSlots(featuredTask) !== null ? (
+              <Badge label={`${remainingSlots(featuredTask)} slot lagi`} variant="warning" />
+            ) : null}
           </View>
           <Text style={styles.heroTitle} numberOfLines={2}>
             {featuredTask.title}

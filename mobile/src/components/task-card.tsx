@@ -19,8 +19,9 @@ export interface TaskCardProps {
 
 export function TaskCard({ task, onPress }: TaskCardProps) {
   const remaining = remainingSlots(task);
+  const isUnlimited = remaining === null;
   const isFull = task.availability !== 'open';
-  const lowStock = !isFull && remaining <= 10;
+  const lowStock = !isFull && !isUnlimited && remaining !== null && remaining <= 10;
 
   return (
     <Pressable
@@ -31,7 +32,7 @@ export function TaskCard({ task, onPress }: TaskCardProps) {
       style={({ pressed }) => [styles.card, pressed && onPress ? styles.pressed : null]}>
       <View style={styles.topRow}>
         <Badge label={taskTypeLabel(task.type)} variant={typeBadgeVariant[task.type]} />
-        {isFull ? (
+        {isFull && !isUnlimited ? (
           <Badge label={availabilityLabel(task.availability)} variant="danger" />
         ) : null}
       </View>
@@ -56,11 +57,11 @@ export function TaskCard({ task, onPress }: TaskCardProps) {
         {task.requiresProof ? <Badge label="Perlu bukti foto" variant="outline" /> : null}
       </View>
 
-      <Text style={[styles.slots, lowStock ? styles.slotsWarning : null]}>
-        {isFull
-          ? availabilityLabel(task.availability)
-          : `${remaining} slot lagi`}
-      </Text>
+      {!isUnlimited && (
+        <Text style={[styles.slots, lowStock ? styles.slotsWarning : null]}>
+          {isFull ? availabilityLabel(task.availability) : `${remaining} slot lagi`}
+        </Text>
+      )}
     </Pressable>
   );
 }

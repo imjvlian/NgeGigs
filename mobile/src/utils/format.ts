@@ -12,7 +12,9 @@ export function formatHoldHours(holdHours: number | null): string {
   return `Tunggu ${holdHours} jam`;
 }
 
-export function remainingSlots(task: Pick<TaskItem, 'totalSlots' | 'claimedCount'>): number {
+/** Sisa slot. `null` berarti tidak terbatas (LOWONGAN). */
+export function remainingSlots(task: Pick<TaskItem, 'totalSlots' | 'claimedCount'>): number | null {
+  if (task.totalSlots === null) return null;
   return Math.max(task.totalSlots - task.claimedCount, 0);
 }
 

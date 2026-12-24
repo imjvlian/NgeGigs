@@ -168,7 +168,9 @@ export default function TaskDetailScreen() {
               ...current,
               claimedCount: current.claimedCount + 1,
               availability:
-                current.claimedCount + 1 >= current.totalSlots ? 'full' : current.availability,
+                current.claimedCount + 1 >= (current.totalSlots ?? 0)
+                  ? 'full'
+                  : current.availability,
             }
           : current,
       );
@@ -225,9 +227,9 @@ export default function TaskDetailScreen() {
         current
           ? {
               ...current,
-              claimedCount: current.claimedCount + 1,
-              availability:
-                current.claimedCount + 1 >= current.totalSlots ? 'full' : current.availability,
+              // LOWONGAN tidak punya batas slot — claimedCount dan availability tidak berubah.
+              claimedCount: current.claimedCount,
+              availability: current.availability,
             }
           : current,
       );
@@ -373,8 +375,12 @@ export default function TaskDetailScreen() {
                 <InfoRow label="Tipe pekerjaan" value="Lowongan kerja" />
                 <InfoRow label="Cara masuk" value="Kirim lamaran dulu" />
                 <InfoRow
-                  label="Slot tersisa"
-                  value={`${remainingSlots(task)} dari ${task.totalSlots}`}
+                  label="Tanggal tutup lamaran"
+                  value={
+                    task.applicationDeadline
+                      ? formatDateID(task.applicationDeadline)
+                      : 'Tidak ditetapkan'
+                  }
                 />
               </>
             ) : (
@@ -382,7 +388,11 @@ export default function TaskDetailScreen() {
                 <InfoRow label="Masa tunggu" value={formatHoldHours(task.holdHours)} />
                 <InfoRow
                   label="Slot tersisa"
-                  value={`${remainingSlots(task)} dari ${task.totalSlots}`}
+                  value={
+                    task.totalSlots === null
+                      ? 'Tanpa batas'
+                      : `${remainingSlots(task)} dari ${task.totalSlots}`
+                  }
                 />
                 <InfoRow
                   label="Bukti foto"
