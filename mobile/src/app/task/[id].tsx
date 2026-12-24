@@ -22,6 +22,7 @@ import {
 } from '@/services/proof-service';
 import {
   taskProgressStore,
+  type ApplicationRecord,
   type ClaimRecord,
   type ProofDraft,
   type SubmissionRecord,
@@ -54,6 +55,12 @@ export default function TaskDetailScreen() {
 
   const [progressLoaded, setProgressLoaded] = useState(false);
   const [claimRecord, setClaimRecord] = useState<ClaimRecord | null>(null);
+  const [applicationRecord, setApplicationRecord] = useState<ApplicationRecord | null>(null);
+  const [showApplyForm, setShowApplyForm] = useState(false);
+  const [applicantName, setApplicantName] = useState('');
+  const [applicantPhone, setApplicantPhone] = useState('');
+  const [applicantExperience, setApplicantExperience] = useState('');
+  const [applyError, setApplyError] = useState<string | null>(null);
   const [draft, setDraft] = useState<ProofDraft | null>(null);
   const [submissionRecord, setSubmissionRecord] = useState<SubmissionRecord | null>(null);
 
@@ -116,12 +123,14 @@ export default function TaskDetailScreen() {
       taskProgressStore.getClaim(id),
       taskProgressStore.getDraft(id),
       taskProgressStore.getSubmission(id),
+      taskProgressStore.getApplication(id),
     ])
-      .then(([claim, savedDraft, submission]) => {
+      .then(([claim, savedDraft, submission, application]) => {
         if (cancelled) return;
         setClaimRecord(claim);
         setDraft(savedDraft);
         setSubmissionRecord(submission);
+        setApplicationRecord(application);
         if (savedDraft?.note) setNote(savedDraft.note);
       })
       .catch(() => undefined)
@@ -165,6 +174,64 @@ export default function TaskDetailScreen() {
       setClaiming(false);
     }
   }, [task, claiming]);
+
+  /**
+   * Kirim lamaran Lowongan — berbeda dari Gig/Cuan Cepet:
+   * tanpa foto bukti dan tanpa masa tunggu, cukup data pelamar.
+   * CV digital menyusul di fitur CV.
+   */
+  const handleSubmitApplication = useCallback(async () => {
+    if (!task || claiming) return;
+    if (applicantName.trim().length < 3) {
+      setApplyError('Isi nama lengkap dulu ya.');
+      return;
+    }
+    if (applicantPhone.replace(/\D/g, '').length < 9) {
+      setApplyError('Nomor WhatsApp belum benar.');
+      return;
+    }
+
+    const key = claimKeyRef.current ?? createIdempotencyKey();
+    claimKeyRef.current = key;
+    setClaiming(true);
+    setApplyError(null);
+    try {
+      const result = await repository.claimTask(task.id, { idempotencyKey: key });
+      const claim: ClaimRecord = {
+        claimId: result.claimId,
+        taskId: result.taskId,
+        status: result.status,
+        claimedAt: result.claimedAt,
+      };
+      const application: ApplicationRecord = {
+        taskId: task.id,
+        name: applicantName.trim(),
+        phone: applicantPhone.trim(),
+        experience: applicantExperience.trim() || undefined,
+        appliedAt: result.claimedAt,
+        status: 'terkirim',
+      };
+      await taskProgressStore.saveClaim(claim);
+      await taskProgressStore.saveApplication(application);
+      setClaimRecord(claim);
+      setApplicationRecord(application);
+      setShowApplyForm(false);
+      setTask((current) =>
+        current
+          ? {
+              ...current,
+              claimedCount: current.claimedCount + 1,
+              availability:
+                current.claimedCount + 1 >= current.totalSlots ? 'full' : current.availability,
+            }
+          : current,
+      );
+    } catch (err) {
+      setApplyError(isApiError(err) ? err.message : 'Belum berhasil. Coba lagi ya.');
+    } finally {
+      setClaiming(false);
+    }
+  }, [task, claiming, applicantName, applicantPhone, applicantExperience]);
 
   const handlePick = useCallback(
     async (source: ProofSource) => {
@@ -296,15 +363,28 @@ export default function TaskDetailScreen() {
           </View>
 
           <View style={styles.infoCard}>
-            <InfoRow label="Masa tunggu" value={formatHoldHours(task.holdHours)} />
-            <InfoRow
-              label="Slot tersisa"
-              value={`${remainingSlots(task)} dari ${task.totalSlots}`}
-            />
-            <InfoRow
-              label="Bukti foto"
-              value={task.requiresProof ? 'Wajib kirim foto' : 'Tidak wajib'}
-            />
+            {isLowongan ? (
+              <>
+                <InfoRow label="Tipe pekerjaan" value="Lowongan kerja" />
+                <InfoRow label="Cara masuk" value="Kirim lamaran dulu" />
+                <InfoRow
+                  label="Slot tersisa"
+                  value={`${remainingSlots(task)} dari ${task.totalSlots}`}
+                />
+              </>
+            ) : (
+              <>
+                <InfoRow label="Masa tunggu" value={formatHoldHours(task.holdHours)} />
+                <InfoRow
+                  label="Slot tersisa"
+                  value={`${remainingSlots(task)} dari ${task.totalSlots}`}
+                />
+                <InfoRow
+                  label="Bukti foto"
+                  value={task.requiresProof ? 'Wajib kirim foto' : 'Tidak wajib'}
+                />
+              </>
+            )}
           </View>
 
           <Text style={styles.sectionTitle}>Deskripsi</Text>
@@ -330,7 +410,9 @@ export default function TaskDetailScreen() {
             <View style={styles.successCard}>
               <Text style={styles.successTitle}>Lamaran terkirim</Text>
               <Text style={styles.successText}>
-                Nanti kamu dihubungi kalau lolos •{' '}
+                {applicationRecord
+                  ? `Lamaran atas nama ${applicationRecord.name} sudah terkirim • `
+                  : 'Nanti kamu dihubungi kalau lolos • '}
                 {formatDateID(claimRecord.claimedAt)}
               </Text>
             </View>
@@ -398,15 +480,70 @@ export default function TaskDetailScreen() {
             </View>
           ) : task.availability !== 'open' ? (
             <>
-              <PrimaryButton title="Slot Habis" disabled />
+              <PrimaryButton title={isLowongan ? 'Sudah Penuh' : 'Slot Habis'} disabled />
               <Text style={styles.note}>Pekerjaan ini sudah penuh atau ditutup.</Text>
             </>
+          ) : isLowongan && showApplyForm ? (
+            <View style={styles.proofCard}>
+              <Text style={styles.sectionTitle}>Kirim Lamaran</Text>
+              <Text style={styles.body}>
+                Pemberi kerja akan membaca lamaranmu. Isi data di bawah ini.
+              </Text>
+              <Text style={styles.formLabel}>NAMA LENGKAP</Text>
+              <TextInput
+                value={applicantName}
+                onChangeText={setApplicantName}
+                placeholder="Nama lengkap kamu"
+                placeholderTextColor={colors.textDisabled}
+                style={styles.formInput}
+                autoCorrect={false}
+              />
+              <Text style={styles.formLabel}>NOMOR WHATSAPP</Text>
+              <TextInput
+                value={applicantPhone}
+                onChangeText={setApplicantPhone}
+                placeholder="08xx xxxx xxxx"
+                placeholderTextColor={colors.textDisabled}
+                style={styles.formInput}
+                keyboardType="phone-pad"
+                autoCorrect={false}
+              />
+              <Text style={styles.formLabel}>PENGALAMAN SINGKAT</Text>
+              <TextInput
+                value={applicantExperience}
+                onChangeText={setApplicantExperience}
+                placeholder="Contoh: pernah jadi barista 1 tahun"
+                placeholderTextColor={colors.textDisabled}
+                style={styles.noteInput}
+                multiline
+                textAlignVertical="top"
+              />
+              <PrimaryButton
+                title="Kirim Lamaran"
+                loading={claiming}
+                onPress={() => void handleSubmitApplication()}
+              />
+              <SecondaryButton
+                title="Batal"
+                onPress={() => {
+                  setShowApplyForm(false);
+                  setApplyError(null);
+                }}
+              />
+              {applyError ? <Text style={styles.errorText}>{applyError}</Text> : null}
+              <Text style={styles.caption}>
+                CV digital dan chat dengan pemberi kerja menyusul di fitur berikutnya.
+              </Text>
+            </View>
           ) : (
             <>
               <PrimaryButton
                 title={isLowongan ? 'Lamar Pekerjaan' : 'Ambil Tugas Ini'}
                 loading={claiming}
-                onPress={() => void handleClaim()}
+                onPress={() => {
+                  if (isLowongan) setShowApplyForm(true);
+                  else void handleClaim();
+                }}
               />
               {claimError ? <Text style={styles.errorText}>{claimError}</Text> : null}
             </>
@@ -568,6 +705,21 @@ const styles = StyleSheet.create({
   caption: {
     ...typography.caption,
     color: colors.textSecondary,
+  },
+  formLabel: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    letterSpacing: 1,
+    marginTop: 4,
+  },
+  formInput: {
+    ...typography.bodySmall,
+    color: colors.textPrimary,
+    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 12,
+    padding: 12,
   },
   noteInput: {
     ...typography.bodySmall,

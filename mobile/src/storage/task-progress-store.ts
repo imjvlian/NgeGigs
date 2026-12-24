@@ -27,6 +27,16 @@ export interface ProofDraft {
   updatedAt: string;
 }
 
+/** Lamaran kerja untuk Lowongan — terpisah dari bukti pengerjaan Gig/Cuan Cepet. */
+export interface ApplicationRecord {
+  taskId: string;
+  name: string;
+  phone: string;
+  experience?: string;
+  appliedAt: string;
+  status: 'terkirim';
+}
+
 export interface SubmissionRecord {
   submissionId: string;
   taskId: string;
@@ -42,6 +52,7 @@ function sanitizeId(taskId: string): string {
 const claimKey = (taskId: string) => `ngegig.claim.${sanitizeId(taskId)}`;
 const draftKey = (taskId: string) => `ngegig.draft.${sanitizeId(taskId)}`;
 const submissionKey = (taskId: string) => `ngegig.submission.${sanitizeId(taskId)}`;
+const applicationKey = (taskId: string) => `ngegig.application.${sanitizeId(taskId)}`;
 
 async function getJSON<T>(key: string): Promise<T | null> {
   try {
@@ -80,6 +91,10 @@ export const taskProgressStore = {
   getClaim: (taskId: string) => getJSON<ClaimRecord>(claimKey(taskId)),
   saveClaim: (record: ClaimRecord) => setJSON(claimKey(record.taskId), record),
   listClaims: () => listByPrefix<ClaimRecord>('ngegig.claim.'),
+  getApplication: (taskId: string) => getJSON<ApplicationRecord>(applicationKey(taskId)),
+  saveApplication: (record: ApplicationRecord) =>
+    setJSON(applicationKey(record.taskId), record),
+  listApplications: () => listByPrefix<ApplicationRecord>('ngegig.application.'),
 
   getDraft: (taskId: string) => getJSON<ProofDraft>(draftKey(taskId)),
   saveDraft: (draft: ProofDraft) => setJSON(draftKey(draft.taskId), draft),
