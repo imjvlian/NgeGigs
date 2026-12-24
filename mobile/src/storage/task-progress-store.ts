@@ -1,0 +1,70 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+import type { ClaimStatus, SubmissionStatus } from '@/types';
+
+/**
+ * Progress lokal per task: claim, draft bukti, dan submission terakhir.
+ * Bertahan melewati restart app sehingga related/mock flow tidak hilang
+ * saat koneksi putus di tengah jalan. Modul native AsyncStorage
+ * (web memakai localStorage).
+ */
+
+export interface ClaimRecord {
+  claimId: string;
+  taskId: string;
+  status: ClaimStatus;
+  claimedAt: string;
+}
+
+export interface ProofDraft {
+  taskId: string;
+  /** URI file hasil kompres yang sudah dipersist di document directory. */
+  localUri: string;
+  fileSizeBytes: number;
+  width: number;
+  height: number;
+  note?: string;
+  updatedAt: string;
+}
+
+export interface SubmissionRecord {
+  submissionId: string;
+  taskId: string;
+  status: SubmissionStatus;
+  proofObjectKey: string;
+  submittedAt: string;
+}
+
+function sanitizeId(taskId: string): string {
+  return taskId.replace(/[^A-Za-z0-9_-]/g, '-');
+}
+
+const claimKey = (taskId: string) => `ngegig.claim.${sanitizeId(taskId)}`;
+const draftKey = (taskId: string) => `ngegig.draft.${sanitizeId(taskId)}`;
+const submissionKey = (taskId: string) => `ngegig.submission.${sanitizeId(taskId)}`;
+
+async function getJSON<T>(key: string): Promise<T | null> {
+  try {
+    const raw = await AsyncStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function setJSON(key: string, value: unknown): Promise<void> {
+  await AsyncStorage.setItem(key, JSON.stringify(value));
+}
+
+export const taskProgressStore = {
+  getClaim: (taskId: string) => getJSON<ClaimRecord>(claimKey(taskId)),
+  saveClaim: (record: ClaimRecord) => setJSON(claimKey(record.taskId), record),
+
+  getDraft: (taskId: string) => getJSON<ProofDraft>(draftKey(taskId)),
+  saveDraft: (draft: ProofDraft) => setJSON(draftKey(draft.taskId), draft),
+  clearDraft: (taskId: string) => AsyncStorage.removeItem(draftKey(taskId)),
+
+  getSubmission: (taskId: string) => getJSON<SubmissionRecord>(submissionKey(taskId)),
+  saveSubmission: (record: SubmissionRecord) =>
+    setJSON(submissionKey(record.taskId), record),
+};

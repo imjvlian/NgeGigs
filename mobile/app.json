@@ -35,7 +35,15 @@
           "imageWidth": 76
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "NgeGig memerlukan akses galeri untuk memilih screenshot bukti pengerjaan.",
+          "cameraPermission": "NgeGig memerlukan akses kamera untuk mengambil foto bukti pengerjaan."
+        }
+      ],
+      "expo-file-system"
     ],
     "experiments": {
       "typedRoutes": true,
