@@ -5,6 +5,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { repository } from '@/api';
 import { isApiError } from '@/api/errors';
 import { Badge, PrimaryButton, Screen, type BadgeVariant } from '@/components';
+import { AdBanner } from '@/components/ad-banner';
 import { Spacing } from '@/constants/theme';
 import { colors, typography } from '@/theme';
 import type { WalletSummary, Withdrawal, WithdrawalStatus } from '@/types';
@@ -125,6 +126,7 @@ export default function WalletScreen() {
           )}
         </>
       )}
+      <AdBanner />
     </Screen>
   );
 }

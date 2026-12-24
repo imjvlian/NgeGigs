@@ -24,6 +24,7 @@ import { Badge } from './badge';
 import { Chip } from './chip';
 import { PrimaryButton, SecondaryButton } from './primary-button';
 import { Screen } from './screen';
+import { AdBanner } from './ad-banner';
 import { TaskCard } from './task-card';
 
 type AvailabilityFilter = 'all' | 'open' | 'full';
@@ -358,6 +359,7 @@ export function TaskFeedScreen({
           }
         />
       )}
+      <AdBanner />
     </Screen>
   );
 }
