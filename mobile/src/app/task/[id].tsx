@@ -20,6 +20,7 @@ import {
   uploadProofFile,
   type ProofSource,
 } from '@/services/proof-service';
+import { cvStore, type CvFile } from '@/storage/cv-store';
 import {
   taskProgressStore,
   type ApplicationRecord,
@@ -61,6 +62,7 @@ export default function TaskDetailScreen() {
   const [applicantPhone, setApplicantPhone] = useState('');
   const [applicantExperience, setApplicantExperience] = useState('');
   const [applyError, setApplyError] = useState<string | null>(null);
+  const [cvFile, setCvFile] = useState<CvFile | null>(null);
   const [draft, setDraft] = useState<ProofDraft | null>(null);
   const [submissionRecord, setSubmissionRecord] = useState<SubmissionRecord | null>(null);
 
@@ -124,13 +126,15 @@ export default function TaskDetailScreen() {
       taskProgressStore.getDraft(id),
       taskProgressStore.getSubmission(id),
       taskProgressStore.getApplication(id),
+      cvStore.getFile(),
     ])
-      .then(([claim, savedDraft, submission, application]) => {
+      .then(([claim, savedDraft, submission, application, savedCvFile]) => {
         if (cancelled) return;
         setClaimRecord(claim);
         setDraft(savedDraft);
         setSubmissionRecord(submission);
         setApplicationRecord(application);
+        setCvFile(savedCvFile);
         if (savedDraft?.note) setNote(savedDraft.note);
       })
       .catch(() => undefined)
@@ -208,6 +212,7 @@ export default function TaskDetailScreen() {
         name: applicantName.trim(),
         phone: applicantPhone.trim(),
         experience: applicantExperience.trim() || undefined,
+        cvFileName: cvFile?.fileName,
         appliedAt: result.claimedAt,
         status: 'terkirim',
       };
@@ -231,7 +236,7 @@ export default function TaskDetailScreen() {
     } finally {
       setClaiming(false);
     }
-  }, [task, claiming, applicantName, applicantPhone, applicantExperience]);
+  }, [task, claiming, applicantName, applicantPhone, applicantExperience, cvFile]);
 
   const handlePick = useCallback(
     async (source: ProofSource) => {
@@ -489,6 +494,18 @@ export default function TaskDetailScreen() {
               <Text style={styles.body}>
                 Pemberi kerja akan membaca lamaranmu. Isi data di bawah ini.
               </Text>
+              {cvFile ? (
+                <Text style={styles.cvAttached}>
+                  CV terpasang akan ikut terkirim: {cvFile.fileName}
+                </Text>
+              ) : (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => router.push('/cv')}
+                  style={({ pressed }) => (pressed ? styles.pressed : null)}>
+                  <Text style={styles.cvLink}>Belum ada CV. Buat dulu di CV / Resume ›</Text>
+                </Pressable>
+              )}
               <Text style={styles.formLabel}>NAMA LENGKAP</Text>
               <TextInput
                 value={applicantName}
@@ -541,8 +558,13 @@ export default function TaskDetailScreen() {
                 title={isLowongan ? 'Lamar Pekerjaan' : 'Ambil Tugas Ini'}
                 loading={claiming}
                 onPress={() => {
-                  if (isLowongan) setShowApplyForm(true);
-                  else void handleClaim();
+                  if (isLowongan) {
+                    cvStore
+                      .getFile()
+                      .then((file) => setCvFile(file))
+                      .catch(() => undefined);
+                    setShowApplyForm(true);
+                  } else void handleClaim();
                 }}
               />
               {claimError ? <Text style={styles.errorText}>{claimError}</Text> : null}
@@ -705,6 +727,16 @@ const styles = StyleSheet.create({
   caption: {
     ...typography.caption,
     color: colors.textSecondary,
+  },
+  cvAttached: {
+    ...typography.caption,
+    color: colors.primary,
+    fontWeight: '700',
+  },
+  cvLink: {
+    ...typography.caption,
+    color: colors.primary,
+    fontWeight: '700',
   },
   formLabel: {
     ...typography.caption,

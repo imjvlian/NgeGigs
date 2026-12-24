@@ -33,6 +33,7 @@ export interface ApplicationRecord {
   name: string;
   phone: string;
   experience?: string;
+  cvFileName?: string;
   appliedAt: string;
   status: 'terkirim';
 }

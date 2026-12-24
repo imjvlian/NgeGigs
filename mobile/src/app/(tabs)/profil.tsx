@@ -5,6 +5,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { repository } from '@/api';
 import { Badge, Screen } from '@/components';
 import { Spacing } from '@/constants/theme';
+import { cvStore } from '@/storage/cv-store';
 import {
   taskProgressStore,
   type ClaimRecord,
@@ -55,15 +56,25 @@ export default function ProfilScreen() {
   const [items, setItems] = useState<ProfileTaskItem[]>([]);
   const [claimedCount, setClaimedCount] = useState(0);
   const [submittedCount, setSubmittedCount] = useState(0);
+  const [cvStatus, setCvStatus] = useState('Belum dibuat');
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [claims, submissions] = await Promise.all([
+      const [claims, submissions, cvProfile, cvFile] = await Promise.all([
         taskProgressStore.listClaims(),
         taskProgressStore.listSubmissions(),
+        cvStore.getProfile(),
+        cvStore.getFile(),
       ]);
+      setCvStatus(
+        cvFile
+          ? `File terpasang: ${cvFile.fileName}`
+          : cvProfile
+            ? 'Data CV sudah diisi'
+            : 'Belum dibuat',
+      );
       const submissionByTask = new Map(submissions.map((item) => [item.taskId, item]));
       const claimByTask = new Map(claims.map((item) => [item.taskId, item]));
       const ids = [...new Set([...claims.map((c) => c.taskId), ...submissions.map((s) => s.taskId)])];
@@ -123,6 +134,18 @@ export default function ProfilScreen() {
           <Text style={styles.caption}>Anggota NgeGig</Text>
         </View>
       </View>
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="CV / Resume Saya"
+        onPress={() => router.push('/cv')}
+        style={({ pressed }) => [styles.cvCard, pressed ? styles.pressed : null]}>
+        <View>
+          <Text style={styles.name}>CV / Resume Saya</Text>
+          <Text style={styles.caption}>{cvStatus}</Text>
+        </View>
+        <Text style={styles.chevron}>›</Text>
+      </Pressable>
 
       <View style={styles.row}>
         <View style={[styles.statCard, styles.flexCard]}>
@@ -244,6 +267,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: Spacing.two,
     alignItems: 'center',
+  },
+  cvCard: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    borderRadius: 16,
+    padding: Spacing.three,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   statCard: {
     backgroundColor: colors.surface,
