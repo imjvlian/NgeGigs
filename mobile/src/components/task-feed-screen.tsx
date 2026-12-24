@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { router } from 'expo-router';
 
-import { apiConfig, repository } from '@/api';
+import { repository } from '@/api';
 import { isApiError } from '@/api/errors';
 import { Spacing } from '@/constants/theme';
 import { colors, typography } from '@/theme';
@@ -191,7 +191,6 @@ export function TaskFeedScreen({
       <View style={styles.header}>
         <View style={styles.headerTopRow}>
           <Text style={styles.eyebrow}>NGEGIG</Text>
-          <Badge label={apiConfig.useMock ? 'CONTOH' : 'ASLI'} variant="outline" />
         </View>
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.subtitle}>{subtitle}</Text>

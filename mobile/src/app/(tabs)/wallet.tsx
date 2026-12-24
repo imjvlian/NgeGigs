@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 
-import { apiConfig, repository } from '@/api';
+import { repository } from '@/api';
 import { isApiError } from '@/api/errors';
 import { Badge, PrimaryButton, Screen, type BadgeVariant } from '@/components';
 import { Spacing } from '@/constants/theme';
@@ -63,7 +63,6 @@ export default function WalletScreen() {
       <View style={styles.header}>
         <View style={styles.headerTopRow}>
           <Text style={styles.eyebrow}>NGEGIG</Text>
-          <Badge label={apiConfig.useMock ? 'CONTOH' : 'ASLI'} variant="outline" />
         </View>
         <Text style={styles.title}>Wallet</Text>
         <Text style={styles.subtitle}>Uang kamu dan uang yang sedang menunggu.</Text>
