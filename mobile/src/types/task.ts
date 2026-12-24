@@ -36,6 +36,10 @@ export interface TaskItem {
    * Batas waktu lamaran (LOWONGAN). Format ISO string.
    */
   applicationDeadline?: string;
+  /**
+   * Keterampilan yang dibutuhkan, untuk pencocokan dengan CV (LOWONGAN).
+   */
+  skills?: string[];
   createdAt: string;
   expiresAt?: string;
 }

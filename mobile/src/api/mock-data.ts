@@ -21,6 +21,7 @@ export const mockTasks: TaskItem[] = [
     requiresProof: false,
     availability: 'open',
     applicationDeadline: '2026-12-31T23:59:00.000Z',
+    skills: ['kopi', 'pelayanan pelanggan', 'kasir', 'shift sore', 'malam'],
     createdAt: '2026-12-20T09:00:00.000Z',
   },
   {
@@ -38,6 +39,7 @@ export const mockTasks: TaskItem[] = [
     requiresProof: false,
     availability: 'closed',
     applicationDeadline: '2026-12-25T23:59:00.000Z',
+    skills: ['chat', 'marketplace', 'manajemen stok', 'rekap', 'komputer', 'ms excel'],
     createdAt: '2026-12-19T09:00:00.000Z',
   },
   {

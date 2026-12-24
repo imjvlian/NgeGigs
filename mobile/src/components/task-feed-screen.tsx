@@ -17,6 +17,7 @@ import { isApiError } from '@/api/errors';
 import { Spacing } from '@/constants/theme';
 import { colors, typography } from '@/theme';
 import type { TaskItem, TaskType } from '@/types';
+import { cvStore } from '@/storage/cv-store';
 import { formatHoldHours, formatIDR, remainingSlots } from '@/utils/format';
 
 import { Badge } from './badge';
@@ -54,8 +55,9 @@ export interface TaskFeedScreenProps {
   showRewardFilter?: boolean;
   showHoldFilter?: boolean;
   /**
-   * Tampilkan slot featured task berbayar tertinggi (masih terbuka) di atas daftar.
-   * Slot ini nantinya bisa menjadi ruang bid/promosi advertiser.
+   * Tampilkan task featured di atas daftar.
+   * Untuk Lowongan: task paling cocok dengan CV pengguna.
+   * Untuk Gig / Cuan Cepet: task bayaran tertinggi.
    */
   showFeatured?: boolean;
 }
@@ -78,6 +80,7 @@ export function TaskFeedScreen({
   const [minReward, setMinReward] = useState(0);
   const [holdHours, setHoldHours] = useState<number | null>(null);
   const [focused, setFocused] = useState(false);
+  const [cvSkills, setCvSkills] = useState<string[]>([]);
 
   const [tasks, setTasks] = useState<TaskItem[]>([]);
   const [featuredTask, setFeaturedTask] = useState<TaskItem | null>(null);
@@ -96,16 +99,51 @@ export function TaskFeedScreen({
     [taskType, query, minReward, holdHours, availability, showHoldFilter],
   );
 
-  /** Task berbayar (reward > 0) dan masih terbuka dengan reward tertinggi. */
+  /** Hitung jumlah keterampilan yang cocok antara task dan CV pengguna. */
+  function matchScore(taskSkills: string[] | undefined, userSkills: string[]): number {
+    if (!taskSkills?.length || !userSkills.length) return 0;
+    const lowerUser = userSkills.map((s) => s.toLowerCase());
+    return taskSkills.filter((s) => lowerUser.includes(s.toLowerCase())).length;
+  }
+
+  /** Task yang paling cocok dengan CV pengguna (LOWONGAN), atau bayaran tertinggi sebagai fallback. */
   const fetchFeaturedTask = useCallback(
     async (signal?: AbortSignal): Promise<TaskItem | null> => {
       const open = await repository.listTasks({ type: taskType, availability: 'open' }, signal);
+
+      if (taskType === 'LOWONGAN' && cvSkills.length > 0) {
+        const scored = open
+          .map((task) => ({ task, score: matchScore(task.skills, cvSkills) }))
+          .filter((item) => item.score > 0);
+        if (scored.length > 0) {
+          scored.sort(
+            (a, b) => b.score - a.score || (b.task.rewardAmount - a.task.rewardAmount),
+          );
+          return scored[0].task;
+        }
+      }
+
       const paid = open.filter((task) => task.rewardAmount > 0);
       paid.sort((a, b) => b.rewardAmount - a.rewardAmount);
       return paid[0] ?? null;
     },
-    [taskType],
+    [taskType, cvSkills],
   );
+
+  // Muat keterampilan dari CV untuk pencocokan featured (hanya Lowongan).
+  useEffect(() => {
+    if (!showFeatured || taskType !== 'LOWONGAN') return;
+    cvStore
+      .getProfile()
+      .then((profile) => {
+        const skills = (profile?.skills ?? '')
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+        setCvSkills(skills);
+      })
+      .catch(() => undefined);
+  }, [showFeatured, taskType]);
 
   /** Dipakai tombol retry/refresh (event handler). */
   const load = useCallback(
@@ -203,7 +241,7 @@ export function TaskFeedScreen({
           onPress={() => openTask(featuredTask)}
           style={({ pressed }) => [styles.heroCard, pressed ? styles.heroPressed : null]}>
           <View style={styles.heroTopRow}>
-            <Badge label="BAYARAN TERTINGGI" variant="primary" />
+            <Badge label="COCOK DENGAN CV KAMU" variant="primary" />
             {remainingSlots(featuredTask) !== null ? (
               <Badge label={`${remainingSlots(featuredTask)} slot lagi`} variant="warning" />
             ) : null}
