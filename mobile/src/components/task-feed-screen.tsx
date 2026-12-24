@@ -242,6 +242,7 @@ export function TaskFeedScreen({
         />
       </View>
 
+      <View style={styles.filterSection}>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -279,6 +280,7 @@ export function TaskFeedScreen({
       {!loading ? (
         <Text style={styles.count}>{visibleTasks.length} task ditemukan</Text>
       ) : null}
+      </View>
 
       {loading ? (
         <View style={styles.centerState}>
@@ -327,7 +329,7 @@ export function TaskFeedScreen({
 const styles = StyleSheet.create({
   screenContent: {
     flex: 1,
-    gap: Spacing.three,
+    gap: Spacing.two,
   },
   header: {
     gap: 6,
@@ -406,6 +408,9 @@ const styles = StyleSheet.create({
     ...typography.bodySmall,
     color: colors.textPrimary,
     paddingVertical: 12,
+  },
+  filterSection: {
+    gap: 6,
   },
   filterRow: {
     gap: 8,
