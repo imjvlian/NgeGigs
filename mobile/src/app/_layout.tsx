@@ -1,10 +1,13 @@
 import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { useEffect, useState } from 'react';
 
 import { authStore } from '@/storage/auth-store';
-import { colors } from '@/theme';
+import { Spacing } from '@/constants/theme';
+import { colors, typography } from '@/theme';
+
 
 SplashScreen.preventAutoHideAsync();
 
@@ -21,7 +24,11 @@ export default function RootLayout() {
       } catch {
         if (!cancelled) setIsAuthenticated(false);
       } finally {
-        if (!cancelled) setChecking(false);
+        if (!cancelled) {
+          setChecking(false);
+          // Sembunyikan splash screen setelah auth dicek dan siap render konten.
+          SplashScreen.hideAsync().catch(() => undefined);
+        }
       }
     })();
     return () => {
@@ -29,10 +36,15 @@ export default function RootLayout() {
     };
   }, []);
 
+  // Saat masih mengecek auth, biarkan splash screen tetap tampil agar tidak layar kosong/macet.
   if (checking) {
     return (
       <ThemeProvider value={DarkTheme}>
         <StatusBar style="light" />
+        <View style={styles.splashContainer}>
+          <ActivityIndicator color={colors.primary} size="large" />
+          <Text style={styles.splashText}>Memuat NgeGig…</Text>
+        </View>
       </ThemeProvider>
     );
   }
@@ -60,3 +72,17 @@ export default function RootLayout() {
     </ThemeProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  splashContainer: {
+    flex: 1,
+    backgroundColor: colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.three,
+  },
+  splashText: {
+    ...typography.bodySmall,
+    color: colors.textSecondary,
+  },
+});
