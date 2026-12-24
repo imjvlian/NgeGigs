@@ -1,7 +1,7 @@
 import * as Crypto from 'expo-crypto';
 
 import { getDeviceFingerprint } from '@/storage/device-fingerprint';
-import { tokenStore } from '@/storage/token-store';
+import { authStore } from '@/storage/auth-store';
 import type { ApiEnvelope } from '@/types/api';
 
 import { apiConfig } from './config';
@@ -38,7 +38,7 @@ async function buildHeaders(options: ApiRequestOptions): Promise<Record<string, 
   };
 
   if (options.authenticated !== false) {
-    const token = await tokenStore.getAccessToken();
+    const token = await authStore.getAccessToken();
     if (token) headers.Authorization = `Bearer ${token}`;
   }
 
