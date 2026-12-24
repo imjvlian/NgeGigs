@@ -27,6 +27,28 @@ export function taskTypeLabel(type: TaskType): string {
   }
 }
 
+const MONTHS_ID = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Agu',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des',
+] as const;
+
+/** ISO string -> tanggal Indonesia ringkas: "22 Des 2026". */
+export function formatDateID(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return `${date.getDate()} ${MONTHS_ID[date.getMonth()]} ${date.getFullYear()}`;
+}
+
 export function availabilityLabel(availability: TaskAvailability): string {
   switch (availability) {
     case 'open':
