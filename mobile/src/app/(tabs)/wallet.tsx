@@ -44,7 +44,7 @@ export default function WalletScreen() {
       setWithdrawals(history);
     } catch (err) {
       if (signal?.aborted) return;
-      setError(isApiError(err) ? err.message : 'Gagal memuat wallet.');
+      setError(isApiError(err) ? err.message : 'Belum bisa dimuat. Coba lagi ya.');
     } finally {
       if (!signal?.aborted) setLoading(false);
     }
@@ -63,16 +63,16 @@ export default function WalletScreen() {
       <View style={styles.header}>
         <View style={styles.headerTopRow}>
           <Text style={styles.eyebrow}>NGEGIG</Text>
-          <Badge label={apiConfig.useMock ? 'DEMO' : 'LIVE'} variant="outline" />
+          <Badge label={apiConfig.useMock ? 'CONTOH' : 'ASLI'} variant="outline" />
         </View>
         <Text style={styles.title}>Wallet</Text>
-        <Text style={styles.subtitle}>Saldo reward, dana hold, dan escrow advertiser.</Text>
+        <Text style={styles.subtitle}>Uang kamu dan uang yang sedang menunggu.</Text>
       </View>
 
       {loading ? (
         <View style={styles.centerState}>
           <ActivityIndicator color={colors.primary} size="large" />
-          <Text style={styles.stateText}>Memuat wallet…</Text>
+          <Text style={styles.stateText}>Sedang dimuat…</Text>
         </View>
       ) : error || !wallet ? (
         <View style={styles.centerState}>
@@ -86,26 +86,26 @@ export default function WalletScreen() {
             <Text style={styles.cardLabel}>SALDO TERSEDIA</Text>
             <Text style={styles.heroAmount}>{formatIDR(wallet.availableBalance)}</Text>
             <Text style={styles.cardCaption}>
-              Penarikan minimum {formatIDR(wallet.minWithdrawAmount)}
+              Bisa ditarik mulai {formatIDR(wallet.minWithdrawAmount)}
             </Text>
           </View>
 
           <View style={styles.row}>
             <View style={[styles.card, styles.flexCard]}>
-              <Text style={styles.cardLabel}>PENDING HOLD</Text>
+              <Text style={styles.cardLabel}>SEDANG MENUNGGU</Text>
               <Text style={styles.cardAmount}>{formatIDR(wallet.pendingHoldBalance)}</Text>
-              <Text style={styles.cardCaption}>Cair setelah masa hold CPA selesai</Text>
+              <Text style={styles.cardCaption}>Masuk saldo setelah masa tunggu selesai</Text>
             </View>
             <View style={[styles.card, styles.flexCard]}>
-              <Text style={styles.cardLabel}>ESCROW TERKUNCI</Text>
+              <Text style={styles.cardLabel}>TERKUNCI</Text>
               <Text style={styles.cardAmount}>{formatIDR(wallet.escrowLockedBalance)}</Text>
-              <Text style={styles.cardCaption}>Dana advertiser terikat task aktif</Text>
+              <Text style={styles.cardCaption}>Uang untuk tugas yang sedang berjalan</Text>
             </View>
           </View>
 
-          <Text style={styles.sectionTitle}>Riwayat Penarikan</Text>
+          <Text style={styles.sectionTitle}>Riwayat Tarik Uang</Text>
           {withdrawals.length === 0 ? (
-            <Text style={styles.stateText}>Belum ada penarikan.</Text>
+            <Text style={styles.stateText}>Belum pernah tarik uang.</Text>
           ) : (
             withdrawals.map((item) => (
               <View key={item.id} style={styles.historyRow}>

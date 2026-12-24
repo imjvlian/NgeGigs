@@ -79,7 +79,7 @@ export default function TaskDetailScreen() {
         setTask(result);
       } catch (err) {
         if (signal?.aborted) return;
-        setError(isApiError(err) ? err.message : 'Gagal memuat detail task.');
+        setError(isApiError(err) ? err.message : 'Belum bisa dimuat. Coba lagi ya.');
       } finally {
         if (!signal?.aborted) setLoading(false);
       }
@@ -100,7 +100,7 @@ export default function TaskDetailScreen() {
       })
       .catch((err: unknown) => {
         if (controller.signal.aborted) return;
-        setError(isApiError(err) ? err.message : 'Gagal memuat detail task.');
+        setError(isApiError(err) ? err.message : 'Belum bisa dimuat. Coba lagi ya.');
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
@@ -160,7 +160,7 @@ export default function TaskDetailScreen() {
           : current,
       );
     } catch (err) {
-      setClaimError(isApiError(err) ? err.message : 'Gagal mengklaim task. Coba lagi ya.');
+      setClaimError(isApiError(err) ? err.message : 'Belum berhasil. Coba lagi ya.');
     } finally {
       setClaiming(false);
     }
@@ -273,7 +273,7 @@ export default function TaskDetailScreen() {
       ) : notFound || !task ? (
         <View style={styles.centerState}>
           <Text style={styles.stateTitle}>Task tidak ditemukan</Text>
-          <Text style={styles.stateText}>Task mungkin sudah ditutup atau dihapus.</Text>
+          <Text style={styles.stateText}>Pekerjaan ini mungkin sudah ditutup.</Text>
         </View>
       ) : (
         <>
@@ -291,19 +291,19 @@ export default function TaskDetailScreen() {
           ) : null}
 
           <View style={styles.rewardCard}>
-            <Text style={styles.cardCaption}>REWARD</Text>
+            <Text style={styles.cardCaption}>BAYARAN</Text>
             <Text style={styles.reward}>{formatIDR(task.rewardAmount)}</Text>
           </View>
 
           <View style={styles.infoCard}>
-            <InfoRow label="Masa hold" value={formatHoldHours(task.holdHours)} />
+            <InfoRow label="Masa tunggu" value={formatHoldHours(task.holdHours)} />
             <InfoRow
               label="Slot tersisa"
               value={`${remainingSlots(task)} dari ${task.totalSlots}`}
             />
             <InfoRow
-              label="Bukti pengerjaan"
-              value={task.requiresProof ? 'Screenshot wajib' : 'Tidak wajib'}
+              label="Bukti foto"
+              value={task.requiresProof ? 'Wajib kirim foto' : 'Tidak wajib'}
             />
           </View>
 
@@ -323,14 +323,14 @@ export default function TaskDetailScreen() {
             <View style={styles.successCard}>
               <Text style={styles.successTitle}>Bukti sudah terkirim</Text>
               <Text style={styles.successText}>
-                Menunggu review advertiser • {formatDateID(submissionRecord.submittedAt)}
+                Tinggal menunggu dicek • {formatDateID(submissionRecord.submittedAt)}
               </Text>
             </View>
           ) : claimRecord && isLowongan ? (
             <View style={styles.successCard}>
               <Text style={styles.successTitle}>Lamaran terkirim</Text>
               <Text style={styles.successText}>
-                Advertiser akan menghubungimu bila lolos seleksi •{' '}
+                Nanti kamu dihubungi kalau lolos •{' '}
                 {formatDateID(claimRecord.claimedAt)}
               </Text>
             </View>
@@ -338,8 +338,8 @@ export default function TaskDetailScreen() {
             <View style={styles.proofCard}>
               <Text style={styles.sectionTitle}>Bukti Pengerjaan</Text>
               <Text style={styles.body}>
-                Task sudah kamu klaim. Ambil screenshot hasilnya, lalu kirim sebagai bukti
-                pengerjaan. Ukuran otomatis dikompres hingga 300 KB.
+                Kamu sudah ambil tugas ini. Foto hasilnya, lalu kirim di sini. Foto akan
+                diperkecil otomatis.
               </Text>
 
               {draft ? (
@@ -347,13 +347,13 @@ export default function TaskDetailScreen() {
                   <Image source={{ uri: draft.localUri }} style={styles.proofPreview} />
                   <Text style={styles.caption}>
                     {formatFileSize(draft.fileSizeBytes)} • {draft.width}×{draft.height} •
-                    tersimpan sebagai draft
+                    sudah tersimpan
                   </Text>
                   <TextInput
                     value={note}
                     onChangeText={setNote}
                     onBlur={() => void persistDraftNote()}
-                    placeholder="Catatan untuk advertiser (opsional)"
+                    placeholder="Pesan tambahan (boleh kosong)"
                     placeholderTextColor={colors.textDisabled}
                     style={styles.noteInput}
                     multiline
@@ -399,12 +399,12 @@ export default function TaskDetailScreen() {
           ) : task.availability !== 'open' ? (
             <>
               <PrimaryButton title="Slot Habis" disabled />
-              <Text style={styles.note}>Task ini sudah penuh atau ditutup.</Text>
+              <Text style={styles.note}>Pekerjaan ini sudah penuh atau ditutup.</Text>
             </>
           ) : (
             <>
               <PrimaryButton
-                title={isLowongan ? 'Lamar Pekerjaan' : 'Klaim Task'}
+                title={isLowongan ? 'Lamar Pekerjaan' : 'Ambil Tugas Ini'}
                 loading={claiming}
                 onPress={() => void handleClaim()}
               />

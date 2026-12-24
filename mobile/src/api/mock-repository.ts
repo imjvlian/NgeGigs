@@ -94,9 +94,9 @@ export class MockRepository implements NgeGigRepository {
     }
 
     const task = this.tasks.find((item) => item.id === taskId);
-    if (!task) throw new ApiError(404, 'TASK_NOT_FOUND', 'Task tidak ditemukan.');
+    if (!task) throw new ApiError(404, 'TASK_NOT_FOUND', 'Pekerjaan tidak ditemukan.');
     if (task.availability !== 'open') {
-      throw new ApiError(409, 'TASK_NOT_AVAILABLE', 'Slot task sudah habis atau ditutup.');
+      throw new ApiError(409, 'TASK_NOT_AVAILABLE', 'Slot sudah penuh atau ditutup.');
     }
 
     task.claimedCount += 1;
@@ -115,7 +115,7 @@ export class MockRepository implements NgeGigRepository {
   async presignUpload(input: PresignUploadInput): Promise<PresignUploadResult> {
     await delay();
     if (input.fileSizeBytes > MAX_MOCK_UPLOAD_BYTES) {
-      throw new ApiError(422, 'FILE_TOO_LARGE', 'Ukuran bukti melebihi batas maksimum.');
+      throw new ApiError(422, 'FILE_TOO_LARGE', 'Foto terlalu besar.');
     }
     const objectKey = `proofs/${input.taskId}/${Crypto.randomUUID()}.jpg`;
     return {
@@ -132,7 +132,7 @@ export class MockRepository implements NgeGigRepository {
   ): Promise<Submission> {
     await delay(options.signal);
     const task = this.tasks.find((item) => item.id === taskId);
-    if (!task) throw new ApiError(404, 'TASK_NOT_FOUND', 'Task tidak ditemukan.');
+    if (!task) throw new ApiError(404, 'TASK_NOT_FOUND', 'Pekerjaan tidak ditemukan.');
 
     const now = new Date().toISOString();
     const submission: Submission = {
@@ -208,11 +208,11 @@ export class MockRepository implements NgeGigRepository {
       throw new ApiError(
         422,
         'MIN_WITHDRAW_AMOUNT',
-        `Penarikan minimum Rp${this.wallet.minWithdrawAmount.toLocaleString('id-ID')}.`,
+        `Tarik paling sedikit Rp${this.wallet.minWithdrawAmount.toLocaleString('id-ID')}.`,
       );
     }
     if (input.amount > this.wallet.availableBalance) {
-      throw new ApiError(422, 'INSUFFICIENT_BALANCE', 'Saldo tersedia tidak mencukupi.');
+      throw new ApiError(422, 'INSUFFICIENT_BALANCE', 'Uang kamu kurang.');
     }
 
     const withdrawal: Withdrawal = {

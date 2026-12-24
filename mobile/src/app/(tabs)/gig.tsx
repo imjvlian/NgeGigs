@@ -6,7 +6,7 @@ export default function GigScreen() {
     <TaskFeedScreen
       taskType="MICRO_GIG"
       title="Gig"
-      subtitle="Tugas singkat berbukti screenshot, reward masuk setelah review."
+      subtitle="Tugas pendek. Kerjakan, kirim fotonya, uang masuk setelah dicek."
       showRewardFilter
       showHoldFilter
     />

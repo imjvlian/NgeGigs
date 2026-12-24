@@ -53,13 +53,13 @@ export function TaskCard({ task, onPress }: TaskCardProps) {
       <View style={styles.metaRow}>
         <Text style={styles.reward}>{formatIDR(task.rewardAmount)}</Text>
         {task.holdHours !== null ? <Badge label={formatHoldHours(task.holdHours)} variant="neutral" /> : null}
-        {task.requiresProof ? <Badge label="Bukti screenshot" variant="outline" /> : null}
+        {task.requiresProof ? <Badge label="Perlu bukti foto" variant="outline" /> : null}
       </View>
 
       <Text style={[styles.slots, lowStock ? styles.slotsWarning : null]}>
         {isFull
           ? availabilityLabel(task.availability)
-          : `${remaining} dari ${task.totalSlots} slot tersisa`}
+          : `${remaining} slot lagi`}
       </Text>
     </Pressable>
   );

@@ -43,7 +43,7 @@ export const mockTasks: TaskItem[] = [
     type: 'MICRO_GIG',
     title: 'Isi Survei Kebiasaan Belanja (5 menit)',
     description: 'Survei singkat tentang belanja bulanan. Jawab jujur, tidak ada jawaban benar/salah.',
-    instructions: 'Selesaikan semua pertanyaan lalu screenshot halaman selesai.',
+    instructions: 'Jawab semua pertanyaan. Kirim foto halaman selesai.',
     advertiserName: 'RisetKu',
     rewardAmount: 5_000,
     currency: 'IDR',
@@ -59,7 +59,7 @@ export const mockTasks: TaskItem[] = [
     type: 'MICRO_GIG',
     title: 'Rating & Review Aplikasi di Play Store',
     description: 'Beri rating jujur dan satu kalimat pengalaman memakai aplikasi selama 3 hari.',
-    instructions: 'Upload screenshot review yang sudah tampil di Play Store.',
+    instructions: 'Kirim foto review kamu di Play Store.',
     advertiserName: 'TaskRingkas',
     rewardAmount: 10_000,
     currency: 'IDR',
@@ -74,7 +74,7 @@ export const mockTasks: TaskItem[] = [
     id: 'gig-transkrip-1',
     type: 'MICRO_GIG',
     title: 'Transkrip Audio Rapat 10 Menit',
-    description: 'Ubah audio rapat menjadi teks rapi per penutur. File audio dikirim setelah claim.',
+    description: 'Ubah rekaman rapat jadi tulisan yang rapi. Rekamannya dikirim setelah kamu ambil tugasnya.',
     advertiserName: 'TranskripKilat',
     rewardAmount: 25_000,
     currency: 'IDR',
@@ -88,10 +88,10 @@ export const mockTasks: TaskItem[] = [
   {
     id: 'cpa-ewallet-1',
     type: 'AD_CPA',
-    title: 'Install & Registrasi E-Wallet Baru',
+    title: 'Pasang & Daftar Dompet Digital Baru',
     description:
-      'Download aplikasi e-wallet, registrasi dengan NIK, dan selesaikan verifikasi dasar. Reward cair setelah masa hold.',
-    instructions: 'Screenshot halaman dompet yang sudah terverifikasi.',
+      'Pasang aplikasi dompet digital, daftar pakai KTP, dan selesaikan pengecekan dasar. Uang cair setelah masa tunggu.',
+    instructions: 'Kirim foto halaman dompet yang sudah aktif.',
     advertiserName: 'DompetKu',
     rewardAmount: 15_000,
     currency: 'IDR',
@@ -108,7 +108,7 @@ export const mockTasks: TaskItem[] = [
     type: 'AD_CPA',
     title: 'Follow & Like Akun TikTok Brand Kosmetik',
     description: 'Follow akun resmi dan like 3 video terbaru, lalu screenshot profil yang sudah follow.',
-    instructions: 'Pastikan akun tidak di-private selama masa hold.',
+    instructions: 'Jangan kunci akun kamu selama masa tunggu.',
     advertiserName: 'GlowSkin ID',
     rewardAmount: 7_500,
     currency: 'IDR',
@@ -125,7 +125,7 @@ export const mockTasks: TaskItem[] = [
     type: 'AD_CPA',
     title: 'Daftar Merchant UMKM di Aplikasi Kasir',
     description: 'Registrasi toko UMKM dan lengkapi profil usaha. Reward lebih besar, hold lebih lama.',
-    instructions: 'Screenshot dashboard merchant yang sudah aktif.',
+    instructions: 'Kirim foto halaman toko yang sudah aktif.',
     advertiserName: 'KasirPintar',
     rewardAmount: 50_000,
     currency: 'IDR',
@@ -166,7 +166,7 @@ export const mockWithdrawals: Withdrawal[] = [
 ];
 
 export const mockTransactions: WalletTransaction[] = [
-  { id: 'tx-1', type: 'hold_release', amount: 15_000, label: 'CPA E-Wallet selesai hold', createdAt: '2026-12-22T12:00:00.000Z' },
-  { id: 'tx-2', type: 'topup', amount: 500_000, label: 'Top-up saldo advertiser', createdAt: '2026-12-21T09:00:00.000Z' },
+  { id: 'tx-1', type: 'hold_release', amount: 15_000, label: 'Uang dari tugas dompet digital sudah cair', createdAt: '2026-12-22T12:00:00.000Z' },
+  { id: 'tx-2', type: 'topup', amount: 500_000, label: 'Isi saldo', createdAt: '2026-12-21T09:00:00.000Z' },
   { id: 'tx-3', type: 'withdraw', amount: -100_000, label: 'Penarikan ke DANA', createdAt: '2026-12-10T10:00:00.000Z' },
 ];

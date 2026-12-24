@@ -6,7 +6,7 @@ export default function LowonganScreen() {
     <TaskFeedScreen
       taskType="LOWONGAN"
       title="Lowongan"
-      subtitle="Pekerjaan tetap dan part-time dari mitra terverifikasi."
+      subtitle="Kerja tetap atau paruh waktu, dari tempat terpercaya."
       showFeatured
     />
   );

@@ -6,7 +6,7 @@ export default function CuanCepetScreen() {
     <TaskFeedScreen
       taskType="AD_CPA"
       title="Cuan Cepet"
-      subtitle="Selesaikan misi brand, reward melewati masa hold sebelum cair."
+      subtitle="Kerjakan tugas dari brand. Uang masuk setelah masa tunggu selesai."
       showRewardFilter
       showHoldFilter
     />

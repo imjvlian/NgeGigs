@@ -34,14 +34,14 @@ const AVAILABILITY_OPTIONS: { label: string; value: AvailabilityFilter }[] = [
 ];
 
 const REWARD_OPTIONS: { label: string; value: number }[] = [
-  { label: 'Reward berapa pun', value: 0 },
+  { label: 'Bayaran berapa pun', value: 0 },
   { label: '≥ Rp10rb', value: 10_000 },
   { label: '≥ Rp25rb', value: 25_000 },
   { label: '≥ Rp50rb', value: 50_000 },
 ];
 
 const HOLD_OPTIONS: { label: string; value: number | null }[] = [
-  { label: 'Hold berapa pun', value: null },
+  { label: 'Tunggu berapa lama pun', value: null },
   { label: '24 jam', value: 24 },
   { label: '48 jam', value: 48 },
   { label: '72 jam', value: 72 },
@@ -123,7 +123,7 @@ export function TaskFeedScreen({
           }
         }
       } catch (err) {
-        setError(isApiError(err) ? err.message : 'Gagal memuat daftar task.');
+        setError(isApiError(err) ? err.message : 'Belum bisa dimuat. Coba lagi ya.');
       } finally {
         setLoading(false);
         setRefreshing(false);
@@ -157,7 +157,7 @@ export function TaskFeedScreen({
         })
         .catch((err: unknown) => {
           if (controller.signal.aborted) return;
-          setError(isApiError(err) ? err.message : 'Gagal memuat daftar task.');
+          setError(isApiError(err) ? err.message : 'Belum bisa dimuat. Coba lagi ya.');
         })
         .finally(() => {
           if (!controller.signal.aborted) setLoading(false);
@@ -191,7 +191,7 @@ export function TaskFeedScreen({
       <View style={styles.header}>
         <View style={styles.headerTopRow}>
           <Text style={styles.eyebrow}>NGEGIG</Text>
-          <Badge label={apiConfig.useMock ? 'DEMO' : 'LIVE'} variant="outline" />
+          <Badge label={apiConfig.useMock ? 'CONTOH' : 'ASLI'} variant="outline" />
         </View>
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.subtitle}>{subtitle}</Text>
@@ -206,7 +206,7 @@ export function TaskFeedScreen({
           <View style={styles.heroTopRow}>
             <Badge label="BAYARAN TERTINGGI" variant="primary" />
             <Badge
-              label={`${remainingSlots(featuredTask)} slot tersisa`}
+              label={`${remainingSlots(featuredTask)} slot lagi`}
               variant="warning"
             />
           </View>
@@ -278,14 +278,14 @@ export function TaskFeedScreen({
       </ScrollView>
 
       {!loading ? (
-        <Text style={styles.count}>{visibleTasks.length} task ditemukan</Text>
+        <Text style={styles.count}>{visibleTasks.length} ditemukan</Text>
       ) : null}
       </View>
 
       {loading ? (
         <View style={styles.centerState}>
           <ActivityIndicator color={colors.primary} size="large" />
-          <Text style={styles.stateText}>Memuat task…</Text>
+          <Text style={styles.stateText}>Sedang dimuat…</Text>
         </View>
       ) : error ? (
         <View style={styles.centerState}>
@@ -313,11 +313,11 @@ export function TaskFeedScreen({
           }
           ListEmptyComponent={
             <View style={styles.centerState}>
-              <Text style={styles.stateTitle}>Tidak ada hasil</Text>
+              <Text style={styles.stateTitle}>Tidak ada yang cocok</Text>
               <Text style={styles.stateText}>
-                Coba longgarkan kata kunci atau filter yang dipilih.
+                Coba kata lain, atau ubah pilihan di atas.
               </Text>
-              <SecondaryButton title="Atur Ulang Filter" onPress={resetFilters} />
+              <SecondaryButton title="Hapus Pilihan" onPress={resetFilters} />
             </View>
           }
         />

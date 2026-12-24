@@ -8,8 +8,8 @@ export function formatIDR(amount: number): string {
 }
 
 export function formatHoldHours(holdHours: number | null): string {
-  if (holdHours === null) return 'Tanpa hold';
-  return `Hold ${holdHours} jam`;
+  if (holdHours === null) return 'Tanpa masa tunggu';
+  return `Tunggu ${holdHours} jam`;
 }
 
 export function remainingSlots(task: Pick<TaskItem, 'totalSlots' | 'claimedCount'>): number {
