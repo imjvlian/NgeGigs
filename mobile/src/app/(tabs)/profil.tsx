@@ -147,6 +147,18 @@ export default function ProfilScreen() {
         <Text style={styles.chevron}>›</Text>
       </Pressable>
 
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Buat Kampanye"
+        onPress={() => router.push('/advertiser/create')}
+        style={({ pressed }) => [styles.cvCard, pressed ? styles.pressed : null]}>
+        <View>
+          <Text style={styles.name}>Buat Kampanye</Text>
+          <Text style={styles.caption}>Terbitkan Gig atau Cuan Cepet baru</Text>
+        </View>
+        <Text style={styles.chevron}>›</Text>
+      </Pressable>
+
       <View style={styles.row}>
         <View style={[styles.statCard, styles.flexCard]}>
           <Text style={styles.statNumber}>{claimedCount}</Text>

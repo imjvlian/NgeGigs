@@ -53,6 +53,7 @@ export default function RootLayout() {
             <Stack.Screen name="task/[id]" />
             <Stack.Screen name="wallet/withdraw" />
             <Stack.Screen name="cv" />
+            <Stack.Screen name="advertiser/create" />
           </>
         )}
       </Stack>
