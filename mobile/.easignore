@@ -1,0 +1,6 @@
+android/
+ios/
+dist/
+dist-*/
+.expo/
+*.log

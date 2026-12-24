@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 
 import { repository } from '@/api';
 import { isApiError } from '@/api/errors';
@@ -87,6 +87,10 @@ export default function WalletScreen() {
             <Text style={styles.cardCaption}>
               Bisa ditarik mulai {formatIDR(wallet.minWithdrawAmount)}
             </Text>
+            <PrimaryButton
+              title="Tarik Uang"
+              onPress={() => router.push('/wallet/withdraw')}
+            />
           </View>
 
           <View style={styles.row}>

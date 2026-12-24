@@ -22,6 +22,7 @@ export default function RootLayout() {
         }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="task/[id]" />
+        <Stack.Screen name="wallet/withdraw" />
         <Stack.Screen name="cv" />
       </Stack>
     </ThemeProvider>

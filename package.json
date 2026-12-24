@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev:backend": "pnpm --filter @ngegig/backend dev",
-    "dev:mobile": "pnpm --filter @ngegig/mobile start",
+    "dev:mobile": "npm --prefix mobile run start",
     "build:backend": "pnpm --filter @ngegig/backend build",
     "typecheck:backend": "pnpm --filter @ngegig/backend typecheck",
     "infra:up": "docker compose up -d",

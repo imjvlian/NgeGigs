@@ -1,5 +1,7 @@
+# Mobile sengaja di luar workspace pnpm: path panjang .pnpm membuat
+# build native Android (CMake/Ninja) gagal di Windows. Mobile memakai
+# node_modules datar sendiri lewat npm (seperti template Expo standar).
 packages:
-  - "mobile"
   - "backend"
 
 allowBuilds:
