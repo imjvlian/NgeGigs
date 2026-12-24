@@ -19,12 +19,12 @@ export default function TabLayout() {
         <NativeTabs.Trigger.Label>Lowongan</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'briefcase', selected: 'briefcase.fill' }} md="work" />
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="micro-gig">
-        <NativeTabs.Trigger.Label>Micro-Gig</NativeTabs.Trigger.Label>
+      <NativeTabs.Trigger name="gig">
+        <NativeTabs.Trigger.Label>Gig</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'bolt', selected: 'bolt.fill' }} md="bolt" />
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="task-iklan">
-        <NativeTabs.Trigger.Label>Task Iklan</NativeTabs.Trigger.Label>
+      <NativeTabs.Trigger name="cuan-cepet">
+        <NativeTabs.Trigger.Label>Cuan Cepet</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           sf={{ default: 'megaphone', selected: 'megaphone.fill' }}
           md="campaign"

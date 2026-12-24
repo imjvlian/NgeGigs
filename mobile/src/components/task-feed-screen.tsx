@@ -54,7 +54,7 @@ export interface TaskFeedScreenProps {
 }
 
 /**
- * Layar feed satu tab (Lowongan / Micro-Gig / Task Iklan).
+ * Layar feed satu tab (Lowongan / Gig / Cuan Cepet).
  * Header, pencarian, filter, dan daftar dipasang di sini;
  * tiap route tab hanya memberi konfigurasi tipenya.
  */

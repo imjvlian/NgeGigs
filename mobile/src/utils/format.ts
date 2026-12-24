@@ -21,9 +21,9 @@ export function taskTypeLabel(type: TaskType): string {
     case 'LOWONGAN':
       return 'Lowongan';
     case 'MICRO_GIG':
-      return 'Micro-Gig';
+      return 'Gig';
     case 'AD_CPA':
-      return 'Task Iklan';
+      return 'Cuan Cepet';
   }
 }
 
